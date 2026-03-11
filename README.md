@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Beacon Bookstore
+
+A Next.js App Router ecommerce storefront for a Christian bookstore in Myanmar, with:
+
+- Mobile-first storefront pages
+- Print + PDF product support
+- Stripe Checkout scaffold
+- NextAuth sign-in with Google + demo credentials
+- Admin CMS for books, posts, and site content
+- Versioned content APIs for future mobile apps
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create `.env.local` from `.env.example` and fill in:
+
+```bash
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=your_long_random_secret
+STRIPE_SECRET_KEY=sk_test_...
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+DEMO_USER_EMAIL=demo@beaconbookstore.com
+DEMO_USER_PASSWORD=beacon123
+ADMIN_EMAILS=demo@beaconbookstore.com
+```
+
+3. Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Admin CMS
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Sign in at `/account`
+- Open `/admin`
+- Manage:
+  - `/admin/books`
+  - `/admin/posts`
+  - `/admin/site`
 
-## Learn More
+Content is stored in the local `content/` folder as JSON when edited through the admin APIs.
 
-To learn more about Next.js, take a look at the following resources:
+## API Surface
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Public versioned APIs:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `/api/v1/books`
+- `/api/v1/books/[slug]`
+- `/api/v1/categories`
+- `/api/v1/posts`
+- `/api/v1/posts/[slug]`
+- `/api/v1/site`
 
-## Deploy on Vercel
+Admin APIs:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `/api/admin/books`
+- `/api/admin/books/[id]`
+- `/api/admin/posts`
+- `/api/admin/posts/[id]`
+- `/api/admin/site`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Architecture Notes
+
+- `lib/cms/repository.ts` is the content access layer.
+- `content/` is the current file-backed persistence layer.
+- Public pages consume CMS-backed data.
+- Mobile clients can consume `/api/v1/*`.
+- Later, the repository can be swapped to Prisma + PostgreSQL without rewriting the public pages or admin UI contracts.
